@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Service Desk | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">IT</div>
+                <div>
+                    <h2>ServiceDesk</h2>
+                    <span>Management Portal</span>
+                </div>
+            </div>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav>
+                <a href="#" class="nav-link active">
+                    <span>▦</span> Dashboard
+                </a>
+                <a href="#tickets" class="nav-link">
+                    <span>▤</span> All Tickets
+                </a>
+                <a href="#tickets" class="nav-link" data-status-filter="In Progress">
+                    <span>◷</span> In Progress
+                </a>
+                <a href="#tickets" class="nav-link" data-status-filter="Resolved">
+                    <span>✓</span> Resolved
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="profile">
+                    <div class="avatar">IT</div>
+                    <div>
+                        <strong>IT Administrator</strong>
+                        <small>Support Team</small>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome to your IT Service Desk workspace.</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <span class="system-status">
+                        <span class="status-dot"></span>
+                        System Online
+                    </span>
+
+                    <button class="refresh-btn" id="refreshButton">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-heading">
+                        <span>Total Tickets</span>
+                        <span class="stat-icon blue">▤</span>
+                    </div>
+                    <h2 id="totalTickets">0</h2>
+                    <p>All recorded tickets</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-heading">
+                        <span>Open Tickets</span>
+                        <span class="stat-icon orange">◷</span>
+                    </div>
+                    <h2 id="openTickets">0</h2>
+                    <p>Awaiting attention</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-heading">
+                        <span>In Progress</span>
+                        <span class="stat-icon purple">↻</span>
+                    </div>
+                    <h2 id="inProgressTickets">0</h2>
+                    <p>Currently being handled</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-heading">
+                        <span>Resolved</span>
+                        <span class="stat-icon green">✓</span>
+                    </div>
+                    <h2 id="resolvedTickets">0</h2>
+                    <p>Completed tickets</p>
+                </div>
+
+            </section>
+
+            <!-- Tickets Section -->
+            <section class="tickets-section" id="tickets">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Support Tickets</h2>
+                        <p>Manage and monitor support requests.</p>
+                    </div>
+
+                    <div class="ticket-actions">
+
+                        <button class="create-btn" id="openCreateModal">
+                            + Create Ticket
+                        </button>
+
+                        <button class="refresh-btn" id="refreshTableButton">
+                            ↻ Reload Tickets
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Search and Filters -->
+                <div class="filters">
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        aria-label="Search tickets by title or ID"
+                        placeholder="Search tickets by title or ID..."
+                    >
+
+                    <select id="statusFilter">
+                        <option value="all">All Statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+
+                    <select id="priorityFilter">
+                        <option value="all">All Priorities</option>
+                        <option value="Critical">Critical</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+
+                </div>
+
+                <!-- Ticket Table -->
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Assigned Technician</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ticketTableBody">
+                            <tr>
+                                <td colspan="7" class="loading">
+                                    Loading tickets...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="table-footer">
+                    <span id="ticketCount">Loading tickets...</span>
+                    <span>Connected to SQLite database</span>
+                </div>
+
+            </section>
+
+            <footer>
+                IT Service Desk Management System
+                <span>Java 21 · SQLite · HTML · CSS · JavaScript</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- CREATE TICKET MODAL -->
+    <div class="modal-overlay" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="createTicketHeading">
+
+        <div class="modal">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="createTicketHeading">Create New Ticket</h2>
+                    <p>Enter the details of the support request.</p>
+                </div>
+
+                <button type="button" class="close-btn" id="closeCreateModal" aria-label="Close create ticket dialog">
+                    &times;
+                </button>
+            </div>
+
+            <form id="ticketForm">
+
+                <div class="form-group">
+                    <label for="ticketTitle">Ticket Title *</label>
+                    <input
+                        type="text"
+                        id="ticketTitle"
+                        placeholder="e.g. Unable to access email"
+                        maxlength="150"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="ticketDescription">Description *</label>
+                    <textarea
+                        id="ticketDescription"
+                        placeholder="Describe the technical issue..."
+                        rows="4"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="ticketCategory">Category *</label>
+                        <select id="ticketCategory" required>
+                            <option value="">Select category</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software">Software</option>
+                            <option value="Network">Network</option>
+                            <option value="Security">Security</option>
+                            <option value="Email">Email</option>
+                            <option value="Access Management">Access Management</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ticketPriority">Priority *</label>
+                        <select id="ticketPriority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="assignedTechnician">
+                        Assigned Technician
+                    </label>
+                    <input
+                        type="text"
+                        id="assignedTechnician"
+                        placeholder="Leave blank if unassigned"
+                        maxlength="100"
+                    >
+                </div>
+
+                <div class="form-note">
+                    New tickets will automatically receive Open status.
+                </div>
+
+                <div class="modal-actions">
+                    <button
+                        type="button"
+                        class="cancel-btn"
+                        id="cancelCreateTicket"
+                    >
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="create-btn" id="submitTicket">
+                        Create Ticket
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- EDIT TICKET MODAL -->
+    <div class="modal-overlay" id="editTicketModal" role="dialog" aria-modal="true" aria-labelledby="editTicketHeading">
+
+        <div class="modal">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="editTicketHeading">Edit Ticket</h2>
+                    <p id="editTicketSubtitle">
+                        Update ticket information.
+                    </p>
+                </div>
+
+                <button type="button" class="close-btn" id="closeEditModal" aria-label="Close edit ticket dialog">
+                    &times;
+                </button>
+            </div>
+
+            <form id="editTicketForm">
+
+                <input type="hidden" id="editTicketId">
+
+                <div class="form-group">
+                    <label for="editTicketStatus">Ticket Status</label>
+                    <select id="editTicketStatus" required>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTicketPriority">Priority</label>
+                    <select id="editTicketPriority" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editAssignedTechnician">
+                        Assigned Technician
+                    </label>
+                    <input
+                        type="text"
+                        id="editAssignedTechnician"
+                        placeholder="Enter technician name"
+                        maxlength="100"
+                    >
+                </div>
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        class="cancel-btn"
+                        id="cancelEditTicket"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="create-btn"
+                        id="saveTicketChanges"
+                    >
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

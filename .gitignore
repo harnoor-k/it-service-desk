@@ -1,0 +1,16 @@
+# Maven build output
+target/
+
+# Local SQLite databases (never commit local ticket data)
+*.db
+*.db-shm
+*.db-wal
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
