@@ -2,6 +2,11 @@
 
 A Java-based web application for managing IT support tickets. I built this project to practise software development and demonstrate how a service desk application can handle ticket creation, assignment, status tracking, database storage, and updates.
 
+## Application Preview
+
+![IT Service Desk Dashboard](images/dashboard.png)
+
+
 The application has a Java backend, SQLite database, and a browser-based dashboard.
 
 **GitHub Repository:** https://github.com/harnoor-k/it-service-desk
