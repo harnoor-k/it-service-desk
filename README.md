@@ -1,35 +1,39 @@
 # IT Service Desk Management System
 
-A Java 21 web application for managing IT support tickets. The project demonstrates a small full-stack workflow with a Java HTTP API, SQLite persistence, a browser-based dashboard, and automated tests.
+A Java-based web application for managing IT support tickets. I built this project to practise software development and demonstrate how a service desk application can handle ticket creation, assignment, status tracking, database storage, and updates.
+
+The application has a Java backend, SQLite database, and a browser-based dashboard.
+
+**GitHub Repository:** https://github.com/harnoor-k/it-service-desk
 
 ## Features
 
-- Create, view, update, and delete support tickets (CRUD).
+- Create, view, update, and delete support tickets.
 - Assign tickets to technicians.
 - Track ticket status: Open, In Progress, Resolved, and Closed.
-- Track priority: Low, Medium, High, and Critical.
+- Set ticket priority: Low, Medium, High, and Critical.
 - Filter tickets by status and priority.
 - Search tickets by ID or title.
-- Dashboard statistics for total, open, in-progress, and resolved/closed tickets.
-- SQLite persistence so ticket records remain after restarting the server.
-- Atomic ticket updates: status, priority, and technician are saved in one transaction.
-- Server-side validation and prepared SQL statements.
-- JUnit 5 automated tests.
+- View dashboard statistics for ticket activity.
+- Store ticket records in SQLite so they persist after restarting the application.
+- Validate incoming requests on the server.
+- Update ticket information using database transactions.
+- Run automated tests with JUnit 5.
 
-## Technology stack
+## Technologies Used
 
-| Layer | Technology |
+| Area | Technology |
 |---|---|
 | Backend | Java 21 |
-| HTTP server | Java built-in `HttpServer` |
-| Build and dependencies | Maven |
-| Database | SQLite |
-| Database access | JDBC |
-| JSON | Gson |
+| HTTP Server | Java built-in HttpServer |
 | Frontend | HTML, CSS, JavaScript |
+| Database | SQLite |
+| Database Connectivity | JDBC |
+| JSON Processing | Gson |
+| Build Tool | Maven |
 | Testing | JUnit 5 |
 
-## Application structure
+## Project Structure
 
 ```text
 it-service-desk/
@@ -53,73 +57,81 @@ it-service-desk/
 └── README.md
 ```
 
-### Architecture
+## Application Architecture
 
-- **WebServer** handles HTTP routes, request parsing, response codes, and serving the frontend.
-- **TicketManager** contains ticket business rules and input validation.
-- **DatabaseConnection** manages SQLite persistence and transactions.
-- **Ticket** represents a support ticket.
-- **Frontend** communicates with the backend through the `/api/tickets` REST-style endpoints.
+The application is organized into a few main components:
 
-## Requirements
+- **WebServer:** Handles HTTP requests, API endpoints, responses, and serving the frontend.
+- **TicketManager:** Handles ticket operations and business logic.
+- **DatabaseConnection:** Manages SQLite database access and transactions.
+- **Ticket:** Represents an individual support ticket.
+- **Frontend:** Provides the dashboard and communicates with the backend through API requests.
 
-- Java Development Kit (JDK) 21
-- Apache Maven 3.9 or newer
+## Getting Started
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Java JDK 21
+- Apache Maven
+- Git
 - A modern web browser
 
-Check your installations:
+Verify Java and Maven are installed:
 
 ```bash
 java -version
 mvn -version
 ```
 
-## Run locally
+### 1. Clone the repository
 
-1. Clone the repository:
+```bash
+git clone https://github.com/harnoor-k/it-service-desk.git
+```
 
-   ```bash
-   git clone https://github.com/YOUR-USERNAME/it-service-desk.git
-   cd it-service-desk
-   ```
+Move into the project directory:
 
-2. Run the automated tests:
+```bash
+cd it-service-desk
+```
 
-   ```bash
-   mvn clean test
-   ```
-
-3. Start the application:
-
-   ```bash
-   mvn clean compile exec:java
-   ```
-
-4. Open the dashboard:
-
-   [http://localhost:8080](http://localhost:8080)
-
-The SQLite database file (`service_desk.db`) is created automatically in the project working directory when the application starts. It is intentionally excluded from Git so each user has their own local data.
-
-## Run tests
+### 2. Run the tests
 
 ```bash
 mvn clean test
 ```
 
-The tests use a temporary SQLite database and do not modify the local application database.
+### 3. Start the application
 
-## API overview
+```bash
+mvn clean compile exec:java "-Dexec.mainClass=com.itservicedesk.WebServer"
+```
+
+### 4. Open the dashboard
+
+Once the server has started, open:
+
+http://localhost:8080
+
+The application creates its SQLite database file (`service_desk.db`) in the project working directory. The database is excluded from Git so that local ticket data is not published with the source code.
+
+## API Endpoints
+
+The backend provides the following endpoints:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Check whether the API is running |
+| GET | `/api/health` | Check API availability |
 | GET | `/api/tickets` | Retrieve all tickets |
 | POST | `/api/tickets` | Create a ticket |
-| PUT | `/api/tickets/{id}` | Update status, priority, and technician |
+| PUT | `/api/tickets/{id}` | Update ticket details |
 | DELETE | `/api/tickets/{id}` | Delete a ticket |
 
-### Example: create a ticket
+### Example: Create a Ticket
+
+**Request**
 
 ```http
 POST /api/tickets
@@ -136,9 +148,9 @@ Content-Type: application/json
 }
 ```
 
-A successful request returns HTTP `201 Created` and the created ticket, including its database-generated ID.
+### Example: Update a Ticket
 
-### Example: update a ticket
+**Request**
 
 ```http
 PUT /api/tickets/1
@@ -153,29 +165,49 @@ Content-Type: application/json
 }
 ```
 
-## Design and implementation notes
+## Implementation Details
 
-- SQL statements use JDBC `PreparedStatement` parameters.
-- SQLite generates ticket IDs, avoiding collisions from calculating IDs in application code.
-- Updating a ticket's editable fields is performed as a single database transaction.
-- The API validates required fields, status values, priority values, JSON content type, and request body size.
-- The frontend escapes ticket text before inserting it into the table.
+Some of the areas I focused on while building the application:
 
-## Current scope and limitations
+- Using JDBC prepared statements to interact with the SQLite database.
+- Allowing SQLite to generate ticket IDs.
+- Using database transactions when updating ticket information.
+- Validating incoming API requests and ticket fields.
+- Handling HTTP responses and errors.
+- Connecting the Java backend to a frontend built with HTML, CSS, and JavaScript.
+- Writing automated tests using JUnit 5.
 
-This is a learning and portfolio project demonstrating application development, CRUD workflows, database access, validation, and automated testing. It is designed for local demonstration and is not a production-ready service desk platform.
+## Current Limitations
 
-It currently does not include user authentication, role-based authorization, audit history, email notifications, or production deployment configuration. Do not expose the local server directly to the public internet.
+This project is intended for learning and portfolio demonstration. It is not designed to be deployed as a production service desk platform.
 
-## Future enhancements
+Some features that are not currently implemented include:
 
 - User authentication and role-based access.
 - Ticket comments and activity history.
-- SLA tracking and due dates.
+- Service-level agreement (SLA) tracking.
+- Email notifications.
+- Production deployment configuration.
+
+The application is intended to run locally and should not be exposed directly to the public internet.
+
+## Future Improvements
+
+Some features I would like to explore in future versions:
+
+- User login and role-based permissions.
+- Ticket comments and audit history.
+- SLA deadlines and tracking.
 - Technician workload reporting.
-- Pagination and more advanced search.
-- Deployment and CI automation.
+- More advanced search and filtering.
+- Automated deployment and continuous integration.
 
-## Author
+## About This Project
 
-Created as a software development portfolio project to demonstrate Java application development, REST-style APIs, SQL/JDBC, frontend integration, and automated testing.
+I created this project as part of my software development portfolio to build on my background in software engineering and IT technical support.
+
+Working on it gave me practical experience connecting a Java backend to a database and frontend, implementing ticket management workflows, handling API requests, and writing automated tests.
+
+**Author:** Harnoor Kaur
+
+**GitHub:** https://github.com/harnoor-k/
